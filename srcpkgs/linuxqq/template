@@ -1,0 +1,38 @@
+# Template file for 'linuxqq'
+pkgname=linuxqq
+version=3.2.36.55123
+revision=1
+archs="x86_64 aarch64"
+short_desc="Tencent QQ desktop client for Linux (beta)"
+maintainer="Void Linux CN <voidlinuxcn@users.noreply.github.com>"
+license="custom:Proprietary"
+homepage="https://im.qq.com/linuxqq"
+depends="gtk+3 nss alsa-lib libnotify libsecret xdg-utils"
+restricted=yes
+repository=nonfree
+nostrip=yes
+create_wrksrc=yes
+
+case "$XBPS_TARGET_MACHINE" in
+	x86_64)
+		_debarch=amd64
+		checksum=92336673431dee3a06f5bb5143bac0127617515c10383e712791106ad3314a9f
+		;;
+	aarch64)
+		_debarch=arm64
+		checksum=9cb27974987d012d4997f7f86c5dabae0e8393f309c3171913a4eb815f771b25
+		;;
+esac
+distfiles="https://qqdl.gtimg.cn/qqfile/QQNT/9.9.38/beta/c5991759/linuxqq_${version%.*}-${version##*.}_${_debarch}.deb"
+
+do_install() {
+	vcopy opt/QQ opt
+	vinstall usr/share/applications/qq.desktop 644 usr/share/applications
+	vinstall usr/share/icons/hicolor/512x512/apps/qq.png 644 usr/share/icons/hicolor/512x512/apps
+	vmkdir usr/bin
+	ln -s /opt/QQ/qq "${DESTDIR}/usr/bin/linuxqq"
+	vsed -i -e 's@^Exec=/opt/QQ/qq@Exec=linuxqq@' \
+		-e 's@^Icon=.*@Icon=qq@' "${DESTDIR}/usr/share/applications/qq.desktop"
+	vlicense opt/QQ/LICENSE.electron.txt
+	vlicense opt/QQ/LICENSES.chromium.html
+}
