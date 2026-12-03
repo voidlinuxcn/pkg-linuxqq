@@ -1,0 +1,16 @@
+#!/bin/sh
+
+# QQ's client-side title bar does not move on touch through XWayland in Niri.
+if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+	case ":${XDG_CURRENT_DESKTOP:-}:${NIRI_SOCKET:+niri}:" in
+		*:niri:*)
+			for arg do
+				case "$arg" in
+					--ozone-platform|--ozone-platform=*) exec /opt/QQ/qq "$@" ;;
+				esac
+			done
+			set -- --ozone-platform=wayland "$@"
+			;;
+	esac
+fi
+exec /opt/QQ/qq "$@"
